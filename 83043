@@ -1,0 +1,194 @@
+
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GIGO CONNECT V2 - Vidéo, Vocal & Monétisation</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f0f2f5}
+.top{background:#1877F2;color:white;padding:12px 15px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:99}
+.top h1{font-size:20px}
+.top button{background:white;color:#1877F2;border:none;padding:8px 12px;border-radius:20px;font-weight:bold;cursor:pointer}
+.container{max-width:600px;margin:auto;padding:12px}
+.card{background:white;border-radius:12px;padding:15px;margin-bottom:12px;box-shadow:0 1px 5px rgba(0,0,0,.08)}
+input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px}
+.btn{background:#1877F2;color:white;border:none;padding:12px;border-radius:10px;width:100%;font-weight:bold;cursor:pointer}
+.btn-green{background:#42b72a;color:white;border:none;padding:11px;border-radius:10px;font-weight:bold;cursor:pointer;flex:1}
+.btn-orange{background:#ff9d00;color:white;border:none;padding:11px;border-radius:10px;font-weight:bold;cursor:pointer;flex:1}
+.btn-purple{background:#8e44ad;color:white;border:none;padding:11px;border-radius:10px;font-weight:bold;cursor:pointer;flex:1}
+.avatar{width:48px;height:48px;border-radius:50%;background:#1877F2;color:white;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px}
+.post-img{width:100%;border-radius:10px;margin:10px 0}
+video{width:100%;border-radius:10px;margin:10px 0;background:black}
+.actions{display:flex;justify-content:space-between;border-top:1px solid #eee;padding-top:10px;margin-top:10px}
+.actions button{border:none;background:none;font-weight:bold;cursor:pointer}
+.premium{background:linear-gradient(135deg,#f6d365,#fda085);border-radius:12px;padding:15px;margin-bottom:12px;color:#222}
+.hidden{display:none}
+.monet{display:flex;gap:8px;margin-top:10px}
+.badge-premium{background:gold;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:bold}
+.voice-msg{background:#e7f3ff;padding:10px;border-radius:12px;margin-top:8px;display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<div class="top"><h1>📘 GIGO CONNECT V2</h1><button onclick="showLogin()">👤 <span id="topName">Connexion</span> • <span id="solde">0 F</span></button></div>
+<div class="container">
+
+<!-- CONNEXION -->
+<div id="loginBox" class="card" style="text-align:center">
+<h2 style="color:#1877F2">GIGO CONNECT V2</h2><p style="color:#555;margin:10px 0">Vidéo • Vocal • Gagne de l'argent<br>Comme Facebook + TikTok + WhatsApp</p>
+<input id="nomInput" placeholder="Ton nom complet">
+<input placeholder="Email ou WhatsApp">
+<button class="btn" onclick="login()">Se connecter / Créer compte</button>
+</div>
+
+<!-- MONETISATION / PREMIUM -->
+<div class="premium">
+<h3>💰 GAGNE DE L'ARGENT SUR GIGO CONNECT</h3>
+<p style="font-size:14px;margin:8px 0">Ton solde : <b><span id="solde2">0 F</span></b> • Tes étoiles : ⭐ <span id="stars">0</span></p>
+<p style="font-size:13px">1 étoile = 50 F • 1000 vues = 500 F • Premium = 1 000 F / mois</p>
+<div class="monet">
+<button class="btn-green" onclick="devenirPremium()">👑 Devenir Premium - 1 000 F</button>
+<button class="btn-orange" onclick="retirer()">💸 Retirer mon argent</button>
+</div>
+<button class="btn-purple" style="width:100%;margin-top:8px" onclick="acheterStars()">⭐ Acheter des Étoiles pour offrir</button>
+</div>
+
+<!-- PUBLIER VIDEO -->
+<div class="card">
+<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><div class="avatar" id="myAvatar">G</div><input id="postText" placeholder="Quoi de neuf ? Vidéo, texte..." style="margin:0"></div>
+<div style="display:flex;gap:8px">
+<button class="btn-green" onclick="publierVideo()">🎥 Publier Vidéo</button>
+<button class="btn-orange" onclick="startLive()">📺 Aller en LIVE</button>
+<button class="btn-purple" onclick="publierPayant()">💰 Vidéo Payante</button>
+</div>
+<div style="display:flex;gap:8px;margin-top:8px">
+<button class="btn" onclick="appelVideo()">📹 Appel Vidéo</button>
+<button class="btn" style="background:#42b72a" onclick="appelVocal()">📞 Appel Vocal</button>
+</div>
+</div>
+
+<!-- APPEL EN COURS -->
+<div id="callBox" class="card hidden" style="text-align:center;background:#111;color:white">
+<h3 id="callTitle">📞 Appel en cours...</h3>
+<video id="myVideo" autoplay muted playsinline style="height:200px"></video>
+<p id="callTimer">00:00</p>
+<button class="btn" style="background:red" onclick="finAppel()">❌ Raccrocher</button>
+</div>
+
+<!-- MESSAGES VOCAUX -->
+<div class="card">
+<h3>🎤 Messages Vocaux</h3>
+<p style="font-size:13px;color:#666;margin:5px 0">Envoie un vocal comme sur WhatsApp</p>
+<button class="btn" id="recordBtn" onclick="toggleRecord()">🎤 Appuie pour enregistrer un vocal</button>
+<div id="voiceList"></div>
+</div>
+
+<!-- FEED -->
+<div id="feed"></div>
+
+</div>
+<script>
+let user=null, solde=0, stars=0, isRecording=false, recorder, chunks=[];
+let posts=[
+{name:"Aïcha Bello", time:"Il y a 2 min", text:"Regardez ma nouvelle vidéo ! 🔥 N'oubliez pas de m'envoyer des étoiles ⭐", video:"https://www.w3schools.com/html/mov_bbb.mp4", likes:245, price:0},
+{name:"GIGO CONNECT", time:"Il y a 10 min", text:"🔥 VIDÉO PAYANTE - Pour voir la suite, paye 500 F. C'est comme ça qu'on gagne de l'argent ici !", video:"", likes:120, price:500},
+{name:"Jean Agossou", time:"Il y a 30 min", text:"Je suis en LIVE ! Venez me parler en vidéo et en vocal 🎥🎤", video:"https://www.w3schools.com/html/mov_bbb.mp4", likes:89, price:0},
+];
+function login(){
+let nom=document.getElementById('nomInput').value;
+if(!nom){alert('Mets ton nom');return;}
+user={nom:nom};
+document.getElementById('loginBox').classList.add('hidden');
+document.getElementById('topName').innerText=nom;
+document.getElementById('myAvatar').innerText=nom.charAt(0).toUpperCase();
+alert('Bienvenue '+nom+' sur GIGO CONNECT V2 ! 🎉');
+render();
+}
+function showLogin(){document.getElementById('loginBox').classList.remove('hidden');}
+function devenirPremium(){
+if(!user){alert('Connecte-toi d’abord');return;}
+solde+=0; alert('👑 Félicitations ! Tu es maintenant PREMIUM.\nTu paies 1 000 F / mois.\nAvantages : Pas de pub, Badge Or, Tes vidéos sont mises en avant.\nPour payer : Envoie 1 000 F par Mobile Money au 01 49 11 09 85');
+}
+function retirer(){
+if(solde<=0){alert('Ton solde est de 0 F. Publie des vidéos, gagne des étoiles, puis retire.');return;}
+alert('Demande de retrait de '+solde+' F envoyée ! On va te payer par Mobile Money.');
+solde=0; updateSolde();
+}
+function acheterStars(){
+let n=prompt('Combien d’étoiles veux-tu acheter ? 1 étoile = 50 F\nEx: 10');
+if(n){stars+=parseInt(n); alert('Tu as acheté '+n+' étoiles ⭐ ! Tu peux les offrir à tes créateurs préférés.'); updateSolde();}
+}
+function offrirEtoiles(i){
+if(stars<=0){alert('Tu n’as pas d’étoiles. Achète des étoiles pour offrir.'); acheterStars(); return;}
+stars-=5; posts[i].likes+=5; solde+=250;
+alert('Tu as offert 5 étoiles ⭐ = 250 F au créateur !');
+updateSolde(); render();
+}
+function updateSolde(){document.getElementById('solde').innerText=solde+' F'; document.getElementById('solde2').innerText=solde+' F'; document.getElementById('stars').innerText=stars;}
+function publierVideo(){
+let t=document.getElementById('postText').value || "Ma nouvelle vidéo 🔥";
+posts.unshift({name:user?user.nom:'Moi', time:"À l'instant", text:t, video:"https://www.w3schools.com/html/mov_bbb.mp4", likes:0, price:0});
+document.getElementById('postText').value=''; render(); alert('Vidéo publiée ! 🎥 Tu gagnes 500 F pour 1000 vues.');
+}
+function publierPayant(){
+let t=prompt('Titre de ta vidéo payante :');
+let prix=prompt('Prix pour voir la vidéo ? Ex: 500');
+if(t){posts.unshift({name:user?user.nom:'Moi', time:"À l'instant", text:"💰 VIDÉO PAYANTE : "+t, video:"", likes:0, price:parseInt(prix)||500}); render(); alert('Vidéo payante créée ! Quand quelqu’un paie '+prix+' F, tu gagnes.');}
+}
+function payerVideo(i){
+let p=posts[i];
+if(confirm('Payer '+p.price+' F pour voir cette vidéo ?')){solde+=p.price; alert('Merci ! Tu peux maintenant voir la vidéo. Le créateur a gagné '+p.price+' F.'); posts[i].video="https://www.w3schools.com/html/mov_bbb.mp4"; updateSolde(); render();}
+}
+function startLive(){alert('📺 Tu es en LIVE ! Tes amis te voient en direct. Ils peuvent t’envoyer des étoiles ⭐');}
+async function appelVideo(){
+document.getElementById('callBox').classList.remove('hidden');
+document.getElementById('callTitle').innerText='📹 Appel Vidéo en cours...';
+try{let stream=await navigator.mediaDevices.getUserMedia({video:true,audio:true}); document.getElementById('myVideo').srcObject=stream;}catch(e){alert('Autorise la caméra pour l’appel vidéo');}
+startTimer();
+}
+function appelVocal(){
+document.getElementById('callBox').classList.remove('hidden');
+document.getElementById('callTitle').innerText='📞 Appel Vocal en cours...';
+alert('📞 Appel vocal lancé ! Comme sur WhatsApp.');
+startTimer();
+}
+let sec=0, timerInt;
+function startTimer(){clearInterval(timerInt); sec=0; timerInt=setInterval(()=>{sec++; let m=Math.floor(sec/60); let s=sec%60; document.getElementById('callTimer').innerText=(m<10?'0'+m:m)+':'+(s<10?'0'+s:s);},1000);}
+function finAppel(){document.getElementById('callBox').classList.add('hidden'); clearInterval(timerInt); alert('Appel terminé');}
+async function toggleRecord(){
+if(!isRecording){
+try{
+let stream=await navigator.mediaDevices.getUserMedia({audio:true});
+recorder=new MediaRecorder(stream); chunks=[];
+recorder.ondataavailable=e=>chunks.push(e.data);
+recorder.onstop=()=>{
+let blob=new Blob(chunks,{type:'audio/webm'});
+let url=URL.createObjectURL(blob);
+document.getElementById('voiceList').innerHTML+=`<div class="voice-msg"><span>🎤 Vocal de ${user?user.nom:'Moi'} - 0:08</span><audio controls src="${url}"></audio></div>`;
+alert('Vocal envoyé ! 🎤');
+};
+recorder.start(); isRecording=true; document.getElementById('recordBtn').innerText='⏹️ Appuie pour arrêter le vocal'; document.getElementById('recordBtn').style.background='red';
+}catch(e){alert('Autorise le micro pour envoyer un vocal');}
+}else{
+recorder.stop(); isRecording=false; document.getElementById('recordBtn').innerText='🎤 Appuie pour enregistrer un vocal'; document.getElementById('recordBtn').style.background='#1877F2';
+}
+}
+function like(i){posts[i].likes++; render();}
+function render(){
+let html='';
+posts.forEach((p,i)=>{
+html+=`<div class="card"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${p.name.charAt(0)}</div><div><b>${p.name}</b> ${p.name.includes('GIGO')?'<span class="badge-premium">👑 PREMIUM</span>':''}<br><small style="color:#888">${p.time}</small></div></div><p style="margin:10px 0;line-height:1.6">${p.text}</p>`;
+if(p.price>0 && !p.video){html+=`<div style="background:#fff3cd;padding:15px;border-radius:10px;text-align:center"><b>🔒 Vidéo verrouillée</b><br>Paye ${p.price} F pour voir<br><button class="btn" style="margin-top:8px" onclick="payerVideo(${i})">💰 Payer ${p.price} F pour débloquer</button></div>`;}
+if(p.video){html+=`<video controls src="${p.video}"></video>`;}
+html+=`<div class="actions"><button onclick="like(${i})">❤️ J'aime (${p.likes})</button><button onclick="alert('Commentaire ajouté')">💬 Commenter</button><button onclick="alert('Partagé')">↗️ Partager</button></div><button class="btn" style="background:#ff9d00;margin-top:10px" onclick="offrirEtoiles(${i})">⭐ Offrir 5 Étoiles (250 F)</button></div>`;
+});
+document.getElementById('feed').innerHTML=html;
+}
+render();
+</script>
+</body>
+</html>
+```
+
